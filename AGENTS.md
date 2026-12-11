@@ -66,13 +66,12 @@ Az alkalmazáson belül külön mini-játék a Tatami harc, ahol FitDino a Kung-
 9. Új funkcióknál mobilos működést is ellenőrizni kell.
 10. Ne kerüljön be felesleges framework vagy nagy külső függőség.
 11. Patch készítéskor csak az új és módosított fájlok kerüljenek a ZIP-be, projektgyökérhez igazodó relatív útvonalakkal.
-12. Patch ZIP esetén legyen `patch_liras.md` fájl is, amely röviden összefoglalja a módosításokat.
-13. Az adatvédelmi irányelvek footer linkje maradjon a ZenitPrograms publikus adatvédelmi oldalára mutató egyszerű hivatkozás.
-14. A felső adatvédelmi tájékoztató sáv a `.topbar` fölött jelenjen meg.
-15. A Tatami harc külön oldalra mutasson: `tatami.html`.
-16. A Tatami harcban a karakterek ne egyszerű korongként jelenjenek meg, hanem oldalnézetes, rajzolt FitDino és teknős figuraként.
-17. A Tatami harc legyen ténylegesen irányítható: mozgás, blokk, mozdulat, szünet és új mérkőzés.
-18. A játékmódválasztó gombok legyenek jól láthatók, kontrasztosak és mobilon is könnyen megnyomhatók.
+12. Az adatvédelmi irányelvek footer linkje maradjon a ZenitPrograms publikus adatvédelmi oldalára mutató egyszerű hivatkozás.
+13. A felső adatvédelmi tájékoztató sáv a `.topbar` fölött jelenjen meg.
+14. A Tatami harc külön oldalra mutasson: `tatami.html`.
+15. A Tatami harcban a karakterek ne egyszerű korongként jelenjenek meg, hanem oldalnézetes, rajzolt FitDino és teknős figuraként.
+16. A Tatami harc legyen ténylegesen irányítható: mozgás, blokk, mozdulat, szünet és új mérkőzés.
+17. A játékmódválasztó gombok legyenek jól láthatók, kontrasztosak és mobilon is könnyen megnyomhatók.
 
 ## WePanel deploy szabály
 
@@ -88,7 +87,6 @@ A deploy nem másolja ki az alábbi repo/dokumentációs fájlokat az éles webm
 - `.cPanel.yaml`
 - `AGENTS.md`
 - `README.md`
-- `patch_liras.md`
 
 ## Ellenőrzési lista módosítás után
 

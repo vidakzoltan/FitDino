@@ -93,21 +93,16 @@ function showOverlay() {
 }
 
 function loadBest() {
-  try {
-    const value = Number(window.localStorage.getItem(LS_BEST) || '0');
+  const best = window.ZenitToolsPreferences?.preference(() => window.localStorage, LS_BEST);
+  return best?.read(0, raw => {
+    const value = Number(raw);
     return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
-  } catch (error) {
-    // A tiltott vagy megtelt tárhely nem akadályozhatja meg a játék indulását.
-    return 0;
-  }
+  }) ?? 0;
 }
 
 function saveBest(value) {
-  try {
-    window.localStorage.setItem(LS_BEST, String(Math.floor(value)));
-  } catch (error) {
-    // A rekord az aktuális játékmenetben ettől még látható marad.
-  }
+  if (!Number.isFinite(value) || value < 0) return;
+  window.ZenitToolsPreferences?.preference(() => window.localStorage, LS_BEST).write(String(Math.floor(value)));
 }
 
 function isMobileLikeLayout() {

@@ -7,7 +7,7 @@ YAML:
       A tájékoztató sáv a topbar fölé kerül.
       A tájékoztató sáv nem marketing-cookie hozzájárulás, hanem működési
       tájékoztatás tudomásulvétele.
-    version: "1.0.0"
+    version: "1.0.1"
     functions:
       - fitDinoPrivacy.ensure
       - fitDinoPrivacy.ensureNotice
@@ -30,31 +30,28 @@ YAML:
   const NOTICE_STORAGE_KEY = 'fitdino_privacy_storage_notice_ok';
   const NOTICE_COOKIE_NAME = 'fitdino_privacy_storage_notice_ok';
 
+  const decision = w.ZenitToolsPreferences?.preference(() => w.localStorage, NOTICE_STORAGE_KEY);
+
   function getStoredNoticeDecision() {
-    try {
-      return w.localStorage ? w.localStorage.getItem(NOTICE_STORAGE_KEY) : null;
-    } catch (error) {
-      return null;
-    }
+    return decision?.read(null) ?? null;
   }
 
   function setStoredNoticeDecision() {
+    decision?.write(NOTICE_VERSION);
     try {
-      if (w.localStorage) {
-        w.localStorage.setItem(NOTICE_STORAGE_KEY, NOTICE_VERSION);
-      }
-    } catch (error) {
-      // A localStorage tiltása nem akadályozhatja a játék használatát.
+      d.cookie = NOTICE_COOKIE_NAME + '=' + encodeURIComponent(NOTICE_VERSION) + '; path=/; max-age=31536000; SameSite=Lax';
+    } catch {
+      // A sütik tiltása esetén is bezárható a tájékoztató.
     }
-
-    d.cookie = NOTICE_COOKIE_NAME + '=' + encodeURIComponent(NOTICE_VERSION) + '; path=/; max-age=31536000; SameSite=Lax';
   }
 
   function hasCookieNoticeDecision() {
     const expected = NOTICE_COOKIE_NAME + '=' + encodeURIComponent(NOTICE_VERSION);
-    return String(d.cookie || '').split(';').map(function (item) {
-      return item.trim();
-    }).indexOf(expected) !== -1;
+    try {
+      return String(d.cookie || '').split(';').some(item => item.trim() === expected);
+    } catch {
+      return false;
+    }
   }
 
   function hasAcceptedNotice() {

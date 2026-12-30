@@ -16,12 +16,44 @@ test('Mindkét belépő és a hozzájuk tartozó vezérlők léteznek', () => {
   }
 });
 
-test('A rekordtárolás hibája nem szakíthatja meg a futást', () => {
-  const js = file('assets/js/game.js');
-  const load = js.slice(js.indexOf('function loadBest()'), js.indexOf('function isMobileLikeLayout()'));
-  assert.match(load, /try\s*\{/);
-  assert.match(load, /catch\s*\(/);
-  assert.match(load, /return 0;/);
+test('STD-025 – megmarad a rekord és a tájékoztató kulcsa, tiltáskor sincs kivétel', () => {
+  const vm = require('node:vm');
+  const source = 'assets/js/zenit-tools/user-preferences/preference.js';
+  const adapter = file(source);
+  assert.equal(require('node:crypto').createHash('sha256').update(adapter).digest('hex'),
+    'c771ed9c4fa385c0de9767e80cf1f6a4cea96a8f64a065f5079ce1c71b413ba0');
+  for (const page of ['index.html', 'tatami.html']) {
+    const html = file(page);
+    assert.ok(html.indexOf(source) >= 0 && html.indexOf(source) < html.indexOf('assets/js/privacy-notice.js'));
+  }
+  const game = file('assets/js/game.js');
+  const funcs = game.slice(game.indexOf('function loadBest()'), game.indexOf('function isMobileLikeLayout()'));
+  const LS_BEST = file('assets/js/fitdino/constants.js').match(/LS_BEST = '([^']+)'/)[1];
+  assert.equal(LS_BEST, 'fitdino:bestScore');
+  for (const mode of ['ok', 'denied', 'quota', 'missing']) {
+    const values = new Map([[LS_BEST, '43.8']]);
+    const window = {get localStorage() {
+      if (mode === 'denied') throw Error('blocked');
+      return {getItem: key => values.get(key) ?? null, setItem(key, value) {
+        if (mode === 'quota') throw Error('full');
+        values.set(key, value);
+      }};
+    }};
+    const document = { readyState: 'loading', addEventListener() {}, getElementById() { return null; },
+      set cookie(value) { if (mode === 'denied') throw Error('blocked'); this.saved = value; }};
+    const context = vm.createContext({window, document, LS_BEST});
+    if (mode !== 'missing') vm.runInContext(adapter, context);
+    vm.runInContext(funcs, context);
+    vm.runInContext(file('assets/js/privacy-notice.js'), context);
+    assert.equal(context.loadBest(), ['ok', 'quota'].includes(mode) ? 43 : 0);
+    context.saveBest(52.5);
+    assert.equal(values.get(LS_BEST), mode === 'ok' ? '52' : '43.8');
+    values.set(LS_BEST, 'invalid');
+    assert.equal(context.loadBest(), 0);
+    window.fitDinoPrivacy.acceptNotice();
+    assert.equal(values.get('fitdino_privacy_storage_notice_ok'), mode === 'ok' ? '2026-05-29' : undefined);
+    if (mode !== 'denied') assert.match(document.saved, /^fitdino_privacy_storage_notice_ok=2026-05-29;/);
+  }
 });
 
 test('Képkockától független fizika és akadáktávolság', () => {

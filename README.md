@@ -200,3 +200,10 @@ A deploy `rsync --delete` használatával működik, ezért a repóból törölt
 - A nyilvános felületről eltűnt az elavult telepítési útvonal. A telepítés nem teszi közzé a `tests/` vagy `.env*` fájlokat.
 
 **Ellenőrzés:** a két HTML oldal, CSS és JavaScript kód statikus vizsgálata; a valódi production smoke és a WePanel aldomain document root ellenőrzése külön szükséges, GitHub-PR önmagában nem telepít.
+
+
+## STD-025 · Böngészőbeállítások
+
+A két oldal a [Zenit-Tools rögzített forrását](https://github.com/vidakzoltan/Zenit-Tools/blob/60cf7c8d63af519734a427ef640cb39e9a1170b3/packages/user-preferences/src/preference.js) tölti be a saját tárhelyéről. A jelölt forrás SHA-256 lenyomatát a `tests/audit.test.cjs` ellenőrzi. A pontszám és a tájékoztató kulcsa, a sütikezelés és a lejárt döntés felismerése a játékhoz tartozik. A tárhely tiltása vagy telítettsége mellett a játék folytatható. A forráslicenc az `assets/js/zenit-tools/LICENSE.txt` fájlban található. A korábbi változatra visszatérve a kulcsok és az értékek használhatók maradnak.
+
+Futtatás a projekt gyökeréből `node --test tests/audit.test.cjs`.
